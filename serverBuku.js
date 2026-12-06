@@ -4,6 +4,7 @@ console.log ("Nama: Cindy Novita Auliyah || NIM: F5512510021")
 console.log ("Nama: Kasih Nurlianita || NIM: F5512510032")
 
 const http = require('http');
+const { schema, rootValue, jalankanGraphQL } = require('./graphql/schema.js');
 const fs = require('fs/promises');
 const path = require('path');
 const { loadEnv } = require('./utils/env');
@@ -473,6 +474,7 @@ async function router(req, res) {
         return kirimError(res, 401, 'API Key tidak valid atau tidak disertakan');
     }
 
+
     const url = new URL(req.url, 'http://localhost');
     const segmen = url.pathname.split('/').filter(Boolean);
 
@@ -490,6 +492,54 @@ async function router(req, res) {
     // LAPIS 3: Role (403 jika tidak berhak)
     if (!cekRole(userLogin, req.method, url.pathname)) {
         return kirimError(res, 403, 'Akses ditolak: role Anda tidak diizinkan untuk operasi ini');
+    }
+
+    if (url.pathname === '/graphql') {
+        
+        //yang diubah kasih
+        if (req.method !== 'POST') {
+            res.setHeader('Allow', 'POST');
+            return kirimError(res, 405, `Method ${req.method} tidak didukung pada /graphql`);
+        }
+
+        const body = await bacaBody(req);
+        if (!body || typeof body !== 'object' || typeof body.query !== 'string' || body.query.trim() === '') {
+            return kirimError(res, 400, 'Field query wajib diisi dalam bentuk string');
+        }
+
+        if (!cekRole(userLogin, req.method, url.pathname, body.query)) {
+            return kirimError(res, 403, 'Akses ditolak: role Anda tidak diizinkan untuk operasi ini');
+        }
+        //yang diubah kasih
+
+        const hasilGraphQL = await jalankanGraphQL({
+            query: body.query,
+            variables: body.variables,
+            user: userLogin
+        });
+
+        if (hasilGraphQL.errors && hasilGraphQL.errors.length > 0) {
+            const errorRole = hasilGraphQL.errors.find((e) => e.originalError && e.originalError.statusCode === 403);
+            if (errorRole) {
+                return kirimJSON(res, 403, {
+                    errors: hasilGraphQL.errors.map((e) => ({ message: e.message }))
+                });
+            }
+
+            const errorValidasi = hasilGraphQL.errors.find((e) => e.originalError && e.originalError.statusCode === 400);
+            if (errorValidasi) {
+                return kirimJSON(res, 400, {
+                    errors: hasilGraphQL.errors.map((e) => ({ message: e.message }))
+                });
+            }
+
+            return kirimJSON(res, 400, {
+                errors: hasilGraphQL.errors.map((e) => ({ message: e.message })),
+                data: hasilGraphQL.data || null
+            });
+        }
+
+        return kirimJSON(res, 200, hasilGraphQL);
     }
 
     if (segmen.length < 2 || (segmen[0] !== 'v1' && segmen[0] !== 'v2')) {
