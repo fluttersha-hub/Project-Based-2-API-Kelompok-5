@@ -1,0 +1,51 @@
+[
+  {
+    "id": 1,
+    "judul": "Clean Code",
+    "penerbit": "Prentice Hall",
+    "stok": 5,
+    "kategori": "Rekayasa Perangkat Lunak"
+  },
+  {
+    "id": 2,
+    "judul": "Introduction to Algorithms",
+    "penerbit": "MIT Press",
+    "stok": 3,
+    "kategori": "Algoritma dan Struktur Data"
+  },
+  {
+    "id": 3,
+    "judul": "Database System Concepts",
+    "penerbit": "McGraw-Hill",
+    "stok": 4,
+    "kategori": "Basis Data"
+  },
+  {
+    "id": 4,
+    "judul": "Clean Architecture",
+    "penerbit": "Prentice Hall",
+    "stok": 4,
+    "kategori": "Rekayasa Perangkat Lunak"
+  },
+  {
+    "id": 5,
+    "judul": "The Pragmatic Programmer",
+    "penerbit": "Addison-Wesley",
+    "stok": 3,
+    "kategori": "Pemrograman"
+  },
+  {
+    "id": 6,
+    "judul": "Computer Networking: A Top-Down Approach",
+    "penerbit": "Pearson",
+    "stok": 5,
+    "kategori": "Jaringan Komputer"
+  },
+  {
+    "id": 7,
+    "judul": "Operating System Concepts",
+    "penerbit": "Wiley",
+    "stok": 4,
+    "kategori": "Sistem Operasi"
+  }
+]

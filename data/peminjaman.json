@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "buku_id": 1,
+    "nama_peminjam": "Ami",
+    "stambuk": "F5512510003",
+    "tanggal_pinjam": "2026-11-10",
+    "tanggal_kembali": "2026-11-17",
+    "status": "dikembalikan"
+  },
+  {
+    "id": 2,
+    "buku_id": 2,
+    "nama_peminjam": "Cindy",
+    "stambuk": "F5512510021",
+    "tanggal_pinjam": "2026-08-10",
+    "tanggal_kembali": "2026-08-17",
+    "status": "dipinjam"
+  },
+  {
+    "id": 3,
+    "buku_id": 3,
+    "nama_peminjam": "Kasih",
+    "stambuk": "F5512510032",
+    "tanggal_pinjam": "2026-12-18",
+    "tanggal_kembali": "2026-12-25",
+    "status": "dipinjam"
+  },
+  {
+    "id": 4,
+    "buku_id": 4,
+    "nama_peminjam": "Rizka",
+    "stambuk": "F5512510005",
+    "tanggal_pinjam": "2026-11-20",
+    "tanggal_kembali": "2026-11-27",
+    "status": "dikembalikan"
+  },
+  {
+    "id": 5,
+    "buku_id": 5,
+    "nama_peminjam": "Ami",
+    "stambuk": "F5512510003",
+    "tanggal_pinjam": "2026-12-01",
+    "tanggal_kembali": "2026-12-08",
+    "status": "dipinjam"
+  }
+]
