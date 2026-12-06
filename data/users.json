@@ -4,34 +4,34 @@
     "username": "admin_ruangbaca",
     "nama": "Staf Ruang Baca Fatek Untad",
     "role": "admin",
-    "password_hash": "PLACEHOLDER_HASH_ADMIN"
+    "password_hash": "c5847c029ee85006b40fb46698917e97:d8d22173412de3dc052e0c30b524bb1cfff07f8a8170ca104d8f0d9011e39cb1d6d6d14bf97750d9784a3c3a45eba9dfabfb346af476c28bf757224158626466"
   },
   {
     "id": 2,
     "username": "f5512510003",
     "nama": "Ami",
     "role": "mahasiswa",
-    "password_hash": "PLACEHOLDER_HASH_MHS1"
+    "password_hash": "398b9f6b1043e0635241b85b0cc998c1:513103c505a26cd22e16fafdb3a49d0a3c5c5703b50d9542e9a33f5f959dfb8272a3bec4b96b4a871dfb2face9be1a2bc23cd27d7dbe4d33572c72c30f6e47f1"
   },
   {
     "id": 3,
     "username": "f5512510005",
     "nama": "Rizka",
     "role": "mahasiswa",
-    "password_hash": "PLACEHOLDER_HASH_MHS2"
+    "password_hash": "398b9f6b1043e0635241b85b0cc998c1:513103c505a26cd22e16fafdb3a49d0a3c5c5703b50d9542e9a33f5f959dfb8272a3bec4b96b4a871dfb2face9be1a2bc23cd27d7dbe4d33572c72c30f6e47f1"
   },
   {
     "id": 4,
     "username": "f5512510021",
     "nama": "Cindy",
     "role": "mahasiswa",
-    "password_hash": "PLACEHOLDER_HASH_MHS3"
+    "password_hash": "398b9f6b1043e0635241b85b0cc998c1:513103c505a26cd22e16fafdb3a49d0a3c5c5703b50d9542e9a33f5f959dfb8272a3bec4b96b4a871dfb2face9be1a2bc23cd27d7dbe4d33572c72c30f6e47f1"
   },
   {
     "id": 5,
     "username": "f5512510032",
     "nama": "Kasih",
     "role": "mahasiswa",
-    "password_hash": "PLACEHOLDER_HASH_MHS4"
+    "password_hash": "398b9f6b1043e0635241b85b0cc998c1:513103c505a26cd22e16fafdb3a49d0a3c5c5703b50d9542e9a33f5f959dfb8272a3bec4b96b4a871dfb2face9be1a2bc23cd27d7dbe4d33572c72c30f6e47f1"
   }
 ]

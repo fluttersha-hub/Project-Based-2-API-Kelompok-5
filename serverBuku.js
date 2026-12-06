@@ -7,12 +7,13 @@ const http = require('http');
 const fs = require('fs/promises');
 const path = require('path');
 const { loadEnv } = require('./utils/env');
-
+const { cekApiKey, verifikasiPassword, buatToken, verifikasiToken, cekRole } = require('./utils/security');
 loadEnv();
 
 const PORT = Number(process.env.PORT) || 3000;
 const FILE_BUKU = path.join(__dirname, 'data', 'buku.json');
 const FILE_PEMINJAMAN = path.join(__dirname, 'data', 'peminjaman.json');
+const FILE_USERS = path.join(__dirname, 'data', 'users.json');
 
 // ---------- helper respons ----------
 function kirimJSON(res, statusCode, data, extraHeaders = {}) {
@@ -438,10 +439,58 @@ async function cekNagerDate(tanggal) {
     }
 }
 
+// ---------- handler login ----------
+async function loginV2(req, res) {
+    const input = await bacaBody(req);
+    if (
+        input === null || typeof input !== 'object' ||
+        typeof input.username !== 'string' || input.username.trim() === '' ||
+        typeof input.password !== 'string' || input.password === ''
+    ) {
+        return kirimError(res, 400, 'username dan password wajib diisi');
+    }
+
+    const users = await bacaData(FILE_USERS);
+    const user = users.find((u) => u.username === input.username.trim());
+
+    if (!user || !verifikasiPassword(input.password, user.password_hash)) {
+        return kirimError(res, 401, 'Username atau password salah');
+    }
+
+    const token = buatToken(user);
+    kirimJSON(res, 200, {
+        status: 'sukses',
+        token,
+        role: user.role,
+        expires_in: '1 jam'
+    });
+}
+
 // ---------- router ----------
 async function router(req, res) {
+    // LAPIS 1: API Key (paling awal, berlaku untuk semua request)
+    if (!cekApiKey(req)) {
+        return kirimError(res, 401, 'API Key tidak valid atau tidak disertakan');
+    }
+
     const url = new URL(req.url, 'http://localhost');
     const segmen = url.pathname.split('/').filter(Boolean);
+
+    // Route login: hanya butuh API key, belum butuh token
+    if (req.method === 'POST' && url.pathname === '/v2/login') {
+        return loginV2(req, res);
+    }
+
+    // LAPIS 2: Token (semua endpoint selain login)
+    const userLogin = verifikasiToken(req);
+    if (!userLogin) {
+        return kirimError(res, 401, 'Token tidak valid, kedaluwarsa, atau tidak disertakan');
+    }
+
+    // LAPIS 3: Role (403 jika tidak berhak)
+    if (!cekRole(userLogin, req.method, url.pathname)) {
+        return kirimError(res, 403, 'Akses ditolak: role Anda tidak diizinkan untuk operasi ini');
+    }
 
     if (segmen.length < 2 || (segmen[0] !== 'v1' && segmen[0] !== 'v2')) {
         return kirimError(res, 404, 'Endpoint tidak ditemukan. Gunakan prefix /v1 atau /v2');
