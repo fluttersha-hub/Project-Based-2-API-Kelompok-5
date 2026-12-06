@@ -1,0 +1,37 @@
+[
+  {
+    "id": 1,
+    "username": "admin_ruangbaca",
+    "nama": "Staf Ruang Baca Fatek Untad",
+    "role": "admin",
+    "password_hash": "PLACEHOLDER_HASH_ADMIN"
+  },
+  {
+    "id": 2,
+    "username": "f5512510003",
+    "nama": "Ami",
+    "role": "mahasiswa",
+    "password_hash": "PLACEHOLDER_HASH_MHS1"
+  },
+  {
+    "id": 3,
+    "username": "f5512510005",
+    "nama": "Rizka",
+    "role": "mahasiswa",
+    "password_hash": "PLACEHOLDER_HASH_MHS2"
+  },
+  {
+    "id": 4,
+    "username": "f5512510021",
+    "nama": "Cindy",
+    "role": "mahasiswa",
+    "password_hash": "PLACEHOLDER_HASH_MHS3"
+  },
+  {
+    "id": 5,
+    "username": "f5512510032",
+    "nama": "Kasih",
+    "role": "mahasiswa",
+    "password_hash": "PLACEHOLDER_HASH_MHS4"
+  }
+]
