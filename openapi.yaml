@@ -1,0 +1,900 @@
+
+openapi: 3.0.3
+
+info:
+  title: SIBUK-FATEK API
+  description: |
+    Sistem Informasi dan Layanan Buku Ruang Baca
+    Fakultas Teknik Universitas Tadulako.
+
+    API ini digunakan untuk mengelola katalog buku,
+    transaksi peminjaman, autentikasi pengguna,
+    dan integrasi layanan eksternal.
+
+    Terdapat dua jenis pengguna:
+    - Admin: memiliki akses penuh untuk mengelola buku
+      dan transaksi peminjaman.
+    - Mahasiswa: dapat melihat buku dan melakukan
+      peminjaman dengan hak akses terbatas.
+
+    Sistem terintegrasi dengan:
+    - Open Library Search API untuk memperoleh informasi penulis buku.
+    - Nager.Date API untuk memeriksa hari libur nasional.
+
+  version: 2.0.0
+
+servers:
+  - url: http://localhost:3000
+    description: Local Development Server
+
+tags:
+  - name: Authentication
+    description: Autentikasi pengguna
+  - name: Buku
+    description: Pengelolaan data buku
+  - name: Peminjaman
+    description: Pengelolaan data peminjaman
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: x-api-key
+      description: API Key untuk mengakses layanan.
+
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Signed Token
+      description: Token autentikasi yang berlaku selama 1 jam.
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: Akses ditolak
+
+    LoginRequest:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+          example: admin
+        password:
+          type: string
+          format: password
+          example: password123
+
+    LoginResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: sukses
+        token:
+          type: string
+          description: Signed token untuk autentikasi berikutnya.
+        role:
+          type: string
+          enum:
+            - admin
+            - mahasiswa
+          example: admin
+        expires_in:
+          type: string
+          example: 1 jam
+
+    Buku:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        judul:
+          type: string
+          example: Clean Code
+        penerbit:
+          type: string
+          example: Prentice Hall
+        stok:
+          type: integer
+          example: 5
+        kategori:
+          type: string
+          example: Informatika
+
+    BukuRequest:
+      type: object
+      required:
+        - judul
+        - penerbit
+        - stok
+        - kategori
+      properties:
+        judul:
+          type: string
+          example: Clean Code
+        penerbit:
+          type: string
+          example: Prentice Hall
+        stok:
+          type: integer
+          minimum: 0
+          example: 5
+        kategori:
+          type: string
+          example: Informatika
+
+    BukuV1:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        judul:
+          type: string
+          example: Clean Code
+        penerbit:
+          type: string
+          example: Prentice Hall
+        stok:
+          type: integer
+          example: 5
+
+    DetailEksternal:
+      type: object
+      properties:
+        penulis:
+          type: string
+          example: Robert C. Martin
+        tahun_terbit:
+          type: integer
+          nullable: true
+          example: 2008
+        sumber:
+          type: string
+          example: Open Library Search API
+
+    InfoHariLibur:
+      type: object
+      properties:
+        apakah_libur:
+          type: boolean
+          example: true
+        nama_libur:
+          type: string
+          nullable: true
+          example: Hari Kemerdekaan Republik Indonesia
+        catatan:
+          type: string
+          nullable: true
+          example: Tanggal kembali bertepatan dengan hari libur nasional
+        sumber:
+          type: string
+          example: Nager.Date Public Holiday API
+
+    Peminjaman:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        buku_id:
+          type: integer
+          example: 1
+        nama_peminjam:
+          type: string
+          example: Ami
+        stambuk:
+          type: string
+          example: F5512510003
+        tanggal_pinjam:
+          type: string
+          format: date
+          example: "2026-11-10"
+        tanggal_kembali:
+          type: string
+          format: date
+          example: "2026-11-17"
+        status:
+          type: string
+          enum:
+            - dipinjam
+            - dikembalikan
+          example: dipinjam
+
+    PeminjamanRequest:
+      type: object
+      required:
+        - buku_id
+        - nama_peminjam
+        - stambuk
+        - tanggal_pinjam
+        - tanggal_kembali
+      properties:
+        buku_id:
+          type: integer
+          example: 1
+        nama_peminjam:
+          type: string
+          example: Ami
+        stambuk:
+          type: string
+          example: F5512510003
+        tanggal_pinjam:
+          type: string
+          format: date
+          example: "2026-11-10"
+        tanggal_kembali:
+          type: string
+          format: date
+          example: "2026-11-17"
+        status:
+          type: string
+          enum:
+            - dipinjam
+            - dikembalikan
+          example: dipinjam
+
+    DetailBuku:
+      allOf:
+        - $ref: '#/components/schemas/Buku'
+        - type: object
+          properties:
+            detail_eksternal:
+              $ref: '#/components/schemas/DetailEksternal'
+            riwayat_peminjaman:
+              type: array
+              items:
+                $ref: '#/components/schemas/Peminjaman'
+
+    DetailPeminjaman:
+      allOf:
+        - $ref: '#/components/schemas/Peminjaman'
+        - type: object
+          properties:
+            judul_buku:
+              type: string
+              example: Clean Code
+            detail_buku:
+              $ref: '#/components/schemas/Buku'
+            info_hari_libur:
+              $ref: '#/components/schemas/InfoHariLibur'
+
+paths:
+
+  /v2/login:
+    post:
+      operationId: loginPengguna
+      tags:
+        - Authentication
+      summary: Login pengguna
+      description: |
+        Melakukan autentikasi menggunakan username dan password.
+        Hanya membutuhkan API Key dan menghasilkan Bearer Token
+        yang berlaku selama 1 jam.
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              username: admin
+              password: password123
+      responses:
+        '200':
+          description: Login berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          description: Username atau password belum diisi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Username atau password belum diisi
+        '401':
+          description: Username atau password salah
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Username atau password salah
+
+  /v1/buku:
+    get:
+      operationId: daftarBukuV1
+      deprecated: true
+      tags:
+        - Buku
+      summary: Melihat daftar buku versi 1
+      description: |
+        Menampilkan daftar buku menggunakan struktur
+        respons versi lama. Endpoint ini telah digantikan
+        oleh versi 2.
+      security:
+        - ApiKeyAuth: []
+          BearerAuth: []
+      parameters:
+        - name: judul
+          in: query
+          schema:
+            type: string
+        - name: penerbit
+          in: query
+          schema:
+            type: string
+        - name: stok
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Daftar buku berhasil ditampilkan
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BukuV1'
+        '401':
+          description: API Key atau token tidak valid
+        '403':
+          description: Akses ditolak
+        '405':
+          description: Method tidak didukung
+
+  /v1/buku/{id}:
+    get:
+      operationId: detailBukuV1
+      deprecated: true
+      tags:
+        - Buku
+      summary: Melihat detail buku versi 1
+      description: Endpoint lama untuk melihat detail buku.
+      security:
+        - ApiKeyAuth: []
+          BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Detail buku berhasil ditampilkan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BukuV1'
+        '400':
+          description: ID tidak valid
+        '401':
+          description: API Key atau token tidak valid
+        '403':
+          description: Akses ditolak
+        '404':
+          description: Buku tidak ditemukan
+        '405':
+          description: Method tidak didukung
+
+  /v2/buku:
+    get:
+      operationId: daftarBukuV2
+      tags:
+        - Buku
+      summary: Melihat daftar buku
+      description: Menampilkan daftar buku beserta kategori dan ketersediaan stok.
+      security:
+        - ApiKeyAuth: []
+          BearerAuth: []
+      parameters:
+        - name: judul
+          in: query
+          schema:
+            type: string
+        - name: penerbit
+          in: query
+          schema:
+            type: string
+        - name: kategori
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Daftar buku berhasil ditampilkan
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  versi:
+                    type: string
+                    example: v2
+                  total:
+                    type: integer
+                    example: 2
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Buku'
+        '401':
+          description: Autentikasi tidak valid
+        '403':
+          description: Akses ditolak
+        '405':
+          description: Method tidak didukung
+
+    post:
+      operationId: tambahBuku
+      tags:
+        - Buku
+      summary: Menambahkan buku
+      description: Hanya admin yang diizinkan menambahkan buku.
+      security:
+        - ApiKeyAuth: []
+          BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BukuRequest'
+            example:
+              judul: Clean Code
+              penerbit: Prentice Hall
+              stok: 5
+              kategori: Informatika
+      responses:
+        '201':
+          description: Buku berhasil ditambahkan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Buku'
+        '400':
+          description: Data buku tidak lengkap atau tidak valid
+        '401':
+          description: Autentikasi tidak valid
+        '403':
+          description: Akses ditolak
+        '405':
+          description: Method tidak didukung
+
+  /v2/buku/{id}:
+    get:
+      operationId: detailBukuV2
+      tags:
+        - Buku
+      summary: Melihat detail buku
+      description: |
+        Menampilkan detail buku, riwayat peminjaman,
+        dan informasi penulis dari Open Library.
+      security:
+        - ApiKeyAuth: []
+          BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Detail buku berhasil ditampilkan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailBuku'
+        '400':
+          description: ID tidak valid
+        '401':
+          description: Autentikasi tidak valid
+        '403':
+          description: Akses ditolak
+        '404':
+          description: Buku tidak ditemukan
+        '405':
+          description: Method tidak didukung
+
+    put:
+      operationId: ubahBuku
+      tags:
+        - Buku
+      summary: Mengubah data buku
+      description: Hanya admin yang diizinkan mengubah data buku.
+      security:
+        - ApiKeyAuth: []
+          BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BukuRequest'
+            example:
+              judul: Clean Code
+              penerbit: Prentice Hall
+              stok: 8
+              kategori: Informatika
+      responses:
+        '200':
+          description: Buku berhasil diperbarui
+        '400':
+          description: Data buku tidak valid
+        '401':
+          description: Autentikasi tidak valid
+        '403':
+          description: Akses ditolak
+        '404':
+          description: Buku tidak ditemukan
+        '405':
+          description: Method tidak didukung
+
+    delete:
+      operationId: hapusBuku
+      tags:
+        - Buku
+      summary: Menghapus buku
+      description: Hanya admin yang diizinkan menghapus buku.
+      security:
+        - ApiKeyAuth: []
+          BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '204':
+          description: Buku berhasil dihapus
+        '400':
+          description: ID harus berupa bilangan bulat positif
+        '401':
+          description: Autentikasi tidak valid
+        '403':
+          description: Akses ditolak
+        '404':
+          description: Buku tidak ditemukan
+        '405':
+          description: Method tidak didukung
+
+  /v2/peminjaman:
+    get:
+      operationId: daftarPeminjaman
+      tags:
+        - Peminjaman
+      summary: Melihat daftar peminjaman
+      description: |
+        Menampilkan daftar peminjaman dan informasi
+        hari libur nasional dari Nager.Date.
+      security:
+        - ApiKeyAuth: []
+          BearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - dipinjam
+              - dikembalikan
+        - name: buku_id
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Daftar peminjaman berhasil ditampilkan
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  versi:
+                    type: string
+                    example: v2
+                  total:
+                    type: integer
+                    example: 2
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Peminjaman'
+        '401':
+          description: Autentikasi tidak valid
+        '403':
+          description: Akses ditolak
+        '405':
+          description: Method tidak didukung
+
+    post:
+      operationId: tambahPeminjaman
+      tags:
+        - Peminjaman
+      summary: Menambahkan peminjaman
+      description: |
+        Admin dan mahasiswa dapat melakukan peminjaman.
+        Stok buku otomatis berkurang satu.
+      security:
+        - ApiKeyAuth: []
+          BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PeminjamanRequest'
+            example:
+              buku_id: 1
+              nama_peminjam: Ami
+              stambuk: F5512510003
+              tanggal_pinjam: "2026-11-10"
+              tanggal_kembali: "2026-11-17"
+      responses:
+        '201':
+          description: Peminjaman berhasil ditambahkan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Peminjaman'
+        '400':
+          description: Data tidak lengkap atau stok habis
+        '401':
+          description: Autentikasi tidak valid
+        '403':
+          description: Akses ditolak
+        '404':
+          description: Buku tidak ditemukan
+        '405':
+          description: Method tidak didukung
+
+  /v2/peminjaman/{id}:
+    get:
+      operationId: detailPeminjaman
+      tags:
+        - Peminjaman
+      summary: Melihat detail peminjaman
+      description: Menampilkan detail peminjaman dan informasi hari libur.
+      security:
+        - ApiKeyAuth: []
+          BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Detail peminjaman berhasil ditampilkan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailPeminjaman'
+        '400':
+          description: ID tidak valid
+        '401':
+          description: Autentikasi tidak valid
+        '403':
+          description: Akses ditolak
+        '404':
+          description: Peminjaman tidak ditemukan
+        '405':
+          description: Method tidak didukung
+
+    put:
+      operationId: ubahPeminjaman
+      tags:
+        - Peminjaman
+      summary: Mengubah data peminjaman
+      description: Hanya admin yang diizinkan mengubah data peminjaman.
+      security:
+        - ApiKeyAuth: []
+          BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PeminjamanRequest'
+            example:
+              buku_id: 1
+              nama_peminjam: Ami
+              stambuk: F5512510003
+              tanggal_pinjam: "2026-11-10"
+              tanggal_kembali: "2026-11-17"
+              status: dikembalikan
+      responses:
+        '200':
+          description: Peminjaman berhasil diperbarui
+        '400':
+          description: Data peminjaman tidak valid
+        '401':
+          description: Autentikasi tidak valid
+        '403':
+          description: Akses ditolak
+        '404':
+          description: Peminjaman tidak ditemukan
+        '405':
+          description: Method tidak didukung
+
+    delete:
+      operationId: hapusPeminjaman
+      tags:
+        - Peminjaman
+      summary: Menghapus data peminjaman
+      description: |
+        Hanya admin yang diizinkan menghapus data.
+        Stok dikembalikan jika status masih dipinjam.
+      security:
+        - ApiKeyAuth: []
+          BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '204':
+          description: Data peminjaman berhasil dihapus
+        '400':
+          description: ID harus berupa bilangan bulat positif
+        '401':
+          description: Autentikasi tidak valid
+        '403':
+          description: Akses ditolak
+        '404':
+          description: Peminjaman tidak ditemukan
+        '405':
+          description: Method tidak didukung
+    
+  /graphql:
+    post:
+      operationId: jalankanGraphQL
+      tags:
+        - GraphQL
+      summary: Menjalankan query dan mutation GraphQL
+      description: |
+        Menjalankan operasi GraphQL untuk mengakses data buku
+        dan peminjaman.
+        Admin dapat menjalankan query dan mutation.
+        Mahasiswa hanya dapat menjalankan query.
+      security:
+        - ApiKeyAuth: []
+          BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - query
+              properties:
+                query:
+                  type: string
+                  description: Query atau mutation GraphQL
+                variables:
+                  type: object
+                  additionalProperties: true
+                  description: Variabel untuk query GraphQL
+            examples:
+              QuerySemuaBuku:
+                summary: Mengambil semua data buku
+                value:
+                  query: "{ semuaBuku { id judul penerbit stok kategori } }"
+              QueryBukuById:
+                summary: Mengambil detail buku berdasarkan ID
+                value:
+                  query: "query($id: ID!) { bukuById(id: $id) { id judul penerbit kategori } }"
+                  variables:
+                    id: "1"
+              QuerySemuaPeminjaman:
+                summary: Mengambil semua data peminjaman
+                value:
+                  query: "{ semuaPeminjaman { id buku_id nama_peminjam stambuk tanggal_pinjam tanggal_kembali status } }"
+              MutationTambahBuku:
+                summary: Menambahkan buku oleh admin
+                value:
+                  query: "mutation { tambahBuku(judul: \"Clean Code\", penerbit: \"Prentice Hall\", stok: 5, kategori: \"Informatika\") { id judul penerbit stok kategori } }"
+      responses:
+        '200':
+          description: Operasi GraphQL berhasil diproses
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                QuerySemuaBuku:
+                  summary: Respons seluruh data buku
+                  value:
+                    data:
+                      semuaBuku:
+                        - id: "1"
+                          judul: Clean Code
+                          penerbit: Prentice Hall
+                          stok: 5
+                          kategori: Informatika
+                          riwayatPeminjaman: []
+                QueryBukuById:
+                  summary: Respons detail buku berdasarkan ID
+                  value:
+                    data:
+                      bukuById:
+                        id: "1"
+                        judul: Clean Code
+                        penerbit: Prentice Hall
+                        stok: 5
+                        kategori: Informatika
+                        riwayatPeminjaman: []
+                QuerySemuaPeminjaman:
+                  summary: Respons seluruh data peminjaman
+                  value:
+                    data:
+                      semuaPeminjaman:
+                        - id: "1"
+                          buku_id: 1
+                          nama_peminjam: Ami
+                          stambuk: F5512510003
+                          tanggal_pinjam: "2026-11-10"
+                          tanggal_kembali: "2026-11-17"
+                          status: dikembalikan
+                MutationTambahBuku:
+                  summary: Respons buku berhasil ditambahkan
+                  value:
+                    data:
+                      tambahBuku:
+                        id: "4"
+                        judul: Clean Code
+                        penerbit: Prentice Hall
+                        stok: 5
+                        kategori: Informatika
+                        riwayatPeminjaman: []
+        '400':
+          description: Query atau request GraphQL tidak valid
+        '401':
+          description: API Key atau token tidak valid
+        '403':
+          description: Akses ditolak berdasarkan role pengguna
+        '405':
+          description: Method selain POST tidak didukung
+        '500':
+          description: Terjadi kesalahan pada server
