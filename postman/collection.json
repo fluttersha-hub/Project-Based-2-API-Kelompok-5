@@ -1,0 +1,518 @@
+{
+  "info": {
+    "_postman_id": "a0c6efe6-0b32-46c3-9231-c1149f655897",
+    "name": "Project-Based-2-API-Kelompok-5",
+    "description": "### Welcome to Postman! This is your first collection. \n\nCollections are your starting point for building and testing APIs. You can use this one to:\n\n• Group related requests\n• Test your API in real-world scenarios\n• Document and share your requests\n\nUpdate the name and overview whenever you’re ready to make it yours.\n\n[Learn more about Postman Collections.](https://learning.postman.com/docs/collections/collections-overview/)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58716058",
+    "_collection_link": "https://go.postman.co/collection/58716058-a0c6efe6-0b32-46c3-9231-c1149f655897?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "login",
+      "item": [
+        {
+          "name": "Login Pengguna (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login admin berhasil\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const hasil = pm.response.json();",
+                  "",
+                  "    pm.expect(hasil.token).to.exist;",
+                  "",
+                  "    pm.environment.set(\"token_admin\", hasil.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "kelompok-5-sibuk-api"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"username\": \"admin_sibuk\",\r\n  \"password\": \"admin123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/v2/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v2",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login Mahasiswa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login mahasiswa berhasil\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const hasil = pm.response.json();",
+                  "",
+                  "    pm.expect(hasil.token).to.exist;",
+                  "    pm.expect(hasil.role).to.eql(\"mahasiswa\");",
+                  "",
+                  "    pm.environment.set(\"token_mhs\", hasil.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"username\": \"f5512510005\",\r\n  \"password\": \"mhs123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/v2/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v2",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "buku",
+      "item": [
+        {
+          "name": "Daftar Buku",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Daftar buku berhasil ditampilkan\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Respons memiliki data buku\", function () {",
+                  "    const hasil = pm.response.json();",
+                  "    pm.expect(hasil.data).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v2/buku",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v2",
+                "buku"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Detail Buku",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Detail buku berhasil ditampilkan\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v2/buku/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v2",
+                "buku",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "peminjaman",
+      "item": [
+        {
+          "name": "Daftar Peminjaman",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Daftar peminjaman berhasil ditampilkan\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Respons memiliki data peminjaman\", function () {",
+                  "    const hasil = pm.response.json();",
+                  "    pm.expect(hasil.data).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v2/peminjaman",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v2",
+                "peminjaman"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Detail Peminjaman",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Detail peminjaman berhasil ditampilkan\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Data peminjaman memiliki detail buku dan hari libur\", function () {",
+                  "    const hasil = pm.response.json();",
+                  "",
+                  "    pm.expect(hasil).to.have.property(\"detail_buku\");",
+                  "    pm.expect(hasil).to.have.property(\"info_hari_libur\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v2/peminjaman/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v2",
+                "peminjaman",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "graphql",
+      "item": [
+        {
+          "name": "Query Semua Buku",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Query GraphQL berhasil\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Data semua buku berhasil ditampilkan\", function () {",
+                  "    const hasil = pm.response.json();",
+                  "    pm.expect(hasil.data.semuaBuku).to.be.an(\"array\");",
+                  "    pm.expect(hasil.data.semuaBuku.length).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"query\": \"{ semuaBuku { id judul penerbit stok kategori } }\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/graphql",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Pengujian Akses",
+      "item": [
+        {
+          "name": "Pengujian Tanpa API Key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API menolak akses tanpa API Key\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{api_key}}",
+                "disabled": true
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v2/buku",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v2",
+                "buku"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Pengujian Mahasiswa Tambah Buku",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mahasiswa tidak diizinkan menambah buku\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_mhs}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"judul\": \"Buku Pengujian\",\r\n  \"penerbit\": \"Penerbit Uji\",\r\n  \"stok\": 2,\r\n  \"kategori\": \"Informatika\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/v2/buku",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v2",
+                "buku"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "local_url",
+      "value": ""
+    },
+    {
+      "key": "x-api-key",
+      "value": ""
+    },
+    {
+      "key": "token_editor",
+      "value": ""
+    },
+    {
+      "key": "token_admin",
+      "value": ""
+    },
+    {
+      "key": "id_baru",
+      "value": ""
+    }
+  ]
+}
