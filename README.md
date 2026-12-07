@@ -146,7 +146,7 @@ Berikut akun yang digunakan untuk pengujian sistem berdasarkan data pengguna pad
 
 | No. | Username | Nama Pengguna | Role |
 |---|---|---|---|
-| 1 | `admin_ruangbaca` | Staf Ruang Baca Fatek Untad | Admin |
+| 1 | `admin_sibuk` | Staf Ruang Baca Fatek Untad | Admin |
 | 2 | `f5512510003` | Ami | Mahasiswa |
 | 3 | `f5512510005` | Rizka | Mahasiswa |
 | 4 | `f5512510021` | Cindy | Mahasiswa |
