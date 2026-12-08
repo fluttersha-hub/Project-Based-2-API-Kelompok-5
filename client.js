@@ -169,6 +169,8 @@ async function jalankanClient() {
                         id
                         judul
                         stok
+                        penerbit
+                        kategori
                         riwayatPeminjaman {
                             nama_peminjam
                             tanggal_kembali
